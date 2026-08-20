@@ -1,0 +1,94 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<header class="admin-header">
+    <div>
+        <p class="eyebrow">Le Chateau operations</p>
+        <h1>Admin dashboard</h1>
+    </div>
+    <a class="logout-link" href="{{ url_for('admin.logout') }}">Sign out</a>
+</header>
+
+<main class="admin-layout">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="metric-grid" aria-label="Sales summary">
+        <article class="metric-card">
+            <span>Total sales</span>
+            <strong>EUR {{ '%.2f'|format(total_sales) }}</strong>
+        </article>
+        <article class="metric-card">
+            <span>Completed orders</span>
+            <strong>{{ completed_sales }}</strong>
+        </article>
+        <article class="metric-card">
+            <span>Product categories</span>
+            <strong>{{ categories|length }}</strong>
+        </article>
+    </section>
+
+    <section class="admin-columns">
+        <article class="admin-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Catalog</p>
+                    <h2>Add product category</h2>
+                </div>
+            </div>
+            <form method="post" action="{{ url_for('admin.create_category') }}" class="admin-form inline-form">
+                <label for="category-name">Category name</label>
+                <input id="category-name" name="name" type="text" placeholder="For example, Seasonal" required />
+                <button type="submit">Add category</button>
+            </form>
+            <ul class="category-list">
+                {% for category in categories %}
+                    <li><span>{{ category.name }}</span><small>{{ category.slug }}</small></li>
+                {% else %}
+                    <li class="empty-row">No categories added yet.</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="admin-panel sales-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Revenue activity</p>
+                    <h2>Recent sales</h2>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in sales %}
+                            <tr>
+                                <td>{{ sale.order_reference }}</td>
+                                <td>{{ sale.customer_name }}</td>
+                                <td>EUR {{ '%.2f'|format(sale.total) }}</td>
+                                <td><span class="status">{{ sale.status }}</span></td>
+                                <td>{{ sale.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="empty-row">No sales recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+</main>
+{% endblock %}

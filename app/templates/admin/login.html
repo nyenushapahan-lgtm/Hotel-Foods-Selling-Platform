@@ -1,0 +1,25 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<main class="admin-login">
+    <section class="login-panel">
+        <p class="eyebrow">Le Chateau operations</p>
+        <h1>Admin sign in</h1>
+        <p class="muted">Access sales and product management.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        <form method="post" class="admin-form">
+            <label for="identifier">Username or email</label>
+            <input id="identifier" name="identifier" type="text" autocomplete="username" required autofocus />
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required />
+            <button type="submit">Sign in</button>
+        </form>
+    </section>
+</main>
+{% endblock %}
